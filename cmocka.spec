@@ -1,14 +1,18 @@
+#
+# Conditional build:
+%bcond_without	tests	# unit tests
+
 Summary:	Fork of Google's cmockery unit testing framework
 Summary(pl.UTF-8):	Odgałęzienie szkieletu testów jednostkowych cmockery Google'a
 Name:		cmocka
-Version:	1.1.8
+Version:	2.0.2
 Release:	1
 License:	Apache v2.0
 Group:		Libraries
-Source0:	https://cmocka.org/files/1.1/%{name}-%{version}.tar.xz
-# Source0-md5:	976fe5a166f9729c350119d997256d2f
+Source0:	https://cmocka.org/files/2.0/%{name}-%{version}.tar.xz
+# Source0-md5:	5f80f0aa5494ecf36bdedb3bc659dba9
 URL:		https://cmocka.org/
-BuildRequires:	cmake >= 3.5.0
+BuildRequires:	cmake >= 3.13.0
 BuildRequires:	tar >= 1:1.22
 BuildRequires:	xz
 BuildRoot:	%{tmpdir}/%{name}-%{version}-root-%(id -u -n)
@@ -41,8 +45,14 @@ Pliki programistyczne szkieletu cmocka.
 %build
 install -d build
 cd build
-%cmake ..
+%cmake .. \
+	-DUNIT_TESTING=%{?with_tests:ON}%{!?with_tests:OFF}
+
 %{__make}
+
+%if %{with tests}
+ctest --output-on-failure
+%endif
 
 %install
 rm -rf $RPM_BUILD_ROOT
@@ -58,14 +68,15 @@ rm -rf $RPM_BUILD_ROOT
 
 %files
 %defattr(644,root,root,755)
-%doc AUTHORS ChangeLog README.md
-%attr(755,root,root) %{_libdir}/libcmocka.so.*.*.*
-%attr(755,root,root) %ghost %{_libdir}/libcmocka.so.0
+%doc AUTHORS CHANGELOG.md README.md
+%{_libdir}/libcmocka.so.*.*.*
+%ghost %{_libdir}/libcmocka.so.0
 
 %files devel
 %defattr(644,root,root,755)
-%attr(755,root,root) %{_libdir}/libcmocka.so
+%{_libdir}/libcmocka.so
 %{_includedir}/cmocka.h
 %{_includedir}/cmocka_pbc.h
+%{_includedir}/cmocka_version.h
 %{_pkgconfigdir}/cmocka.pc
 %{_libdir}/cmake/cmocka
