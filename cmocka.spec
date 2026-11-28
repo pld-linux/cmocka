@@ -13,6 +13,7 @@ Source0:	https://cmocka.org/files/2.0/%{name}-%{version}.tar.xz
 # Source0-md5:	5f80f0aa5494ecf36bdedb3bc659dba9
 URL:		https://cmocka.org/
 BuildRequires:	cmake >= 3.13.0
+BuildRequires:	rpmbuild(macros) >= 2.047
 BuildRequires:	tar >= 1:1.22
 BuildRequires:	xz
 BuildRoot:	%{tmpdir}/%{name}-%{version}-root-%(id -u -n)
@@ -31,7 +32,7 @@ poprawienie błędów i wsparcie w przyszłości.
 Summary:	Development files for cmocka framework
 Summary(pl.UTF-8):	Pliki programistyczne szkieletu cmocka
 Group:		Development/Libraries
-Requires:	%{name} = %{version}-%{release}
+Requires:	%{name}%{?_isa} = %{version}-%{release}
 
 %description devel
 Development files for cmocka framework.
@@ -43,14 +44,13 @@ Pliki programistyczne szkieletu cmocka.
 %setup -q
 
 %build
-install -d build
-cd build
-%cmake .. \
-	-DUNIT_TESTING=%{?with_tests:ON}%{!?with_tests:OFF}
+%cmake -B build \
+	-DUNIT_TESTING=%{__ON_OFF tests}
 
-%{__make}
+%{__make} -C build
 
 %if %{with tests}
+cd build
 ctest --output-on-failure
 %endif
 
